@@ -1,0 +1,850 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лудки Зохера</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;600;700;800&display=swap');
+
+:root {
+  --bg:#08051d;
+  --panel:#100b32;
+  --purple:#8b2cff;
+  --pink:#e94bff;
+  --blue:#27baff;
+  --gold:#ffd34e;
+}
+
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+  color:white;
+  background:var(--bg);
+  font-family:Manrope,Arial,sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+button {font:inherit;cursor:pointer;border:0;color:white}
+button:hover {filter:brightness(1.2);transform:translateY(-3px)}
+button:disabled {opacity:.5;cursor:wait;transform:none}
+
+body:before {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-2;
+  background:
+    linear-gradient(90deg,#08051df2 0%,#08051d99 55%,#08051dbb 100%),
+    url("https://commons.wikimedia.org/wiki/Special:FilePath/Pavel_Durov_sitting_portrait_(cropped).jpg")
+    center 22%/cover no-repeat;
+  opacity:.75;
+}
+body:after {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 75% 15%,#792aff44,transparent 45%),
+    radial-gradient(ellipse at 15% 80%,#124dff33,transparent 40%);
+}
+
+.app {
+  max-width:1600px;
+  margin:auto;
+  padding:15px;
+  display:grid;
+  grid-template-columns:235px minmax(0,1fr);
+  gap:15px;
+}
+
+.sidebar {
+  height:calc(100vh - 30px);
+  min-height:650px;
+  position:sticky;
+  top:15px;
+  padding:18px;
+  border:1px solid #6638ce;
+  border-radius:22px;
+  background:#0b0829ed;
+  box-shadow:0 0 35px #772cff30;
+  display:flex;
+  flex-direction:column;
+}
+
+.logo {
+  font-family:Unbounded,sans-serif;
+  text-align:center;
+  font-size:25px;
+  font-weight:800;
+  line-height:1.35;
+  color:#f3b4ff;
+  text-shadow:0 0 12px #c333ff,0 0 30px #9b24ff;
+  margin:12px 0 30px;
+}
+.logo span {color:#ffd34e}
+
+.nav {display:grid;gap:9px}
+.nav button {
+  padding:14px 12px;
+  text-align:left;
+  border:1px solid #ffffff16;
+  border-radius:13px;
+  background:#201548;
+  transition:.25s;
+}
+.nav button.active {
+  background:linear-gradient(100deg,#a65a12,#ffbd35,#7135b9);
+  color:white;
+  box-shadow:0 0 20px #ffbd4266;
+  border-color:#ffdc6b;
+}
+.nav button:hover {
+  background:linear-gradient(90deg,#7225ce,#b32de1);
+}
+
+.sidebar-banner {
+  margin-top:auto;
+  padding:20px 10px;
+  text-align:center;
+  font-weight:800;
+  line-height:1.5;
+  border-radius:17px;
+  background:linear-gradient(140deg,#9b31f5,#25106a);
+  border:1px solid #e08cff;
+  box-shadow:0 0 25px #a32cff66;
+}
+.sidebar-banner .big {font-size:52px;display:block}
+
+main {min-width:0}
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin:5px 0 15px;
+}
+.bot-label {
+  background:#100b32dd;
+  border:1px solid #6740bb;
+  border-radius:25px;
+  padding:10px 15px;
+  font-size:13px;
+}
+.balance {
+  padding:11px 18px;
+  background:#110c34;
+  color:var(--gold);
+  border:1px solid #a477ff;
+  border-radius:30px;
+  font-weight:800;
+  box-shadow:0 0 20px #a13cff44;
+  white-space:nowrap;
+}
+.avatar {
+  border-radius:50%;
+  padding:10px;
+  background:#25134d;
+  border:1px solid #9c68ff;
+}
+
+.hero {
+  min-height:340px;
+  padding:30px;
+  border:1px solid #7848db;
+  border-radius:23px;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  background:
+    linear-gradient(90deg,#09051df5 0%,#10082bbd 40%,#09051d22 100%),
+    url("https://commons.wikimedia.org/wiki/Special:FilePath/Pavel_Durov_sitting_portrait_(cropped).jpg")
+    78% 25%/auto 145% no-repeat,
+    linear-gradient(120deg,#24105d,#09051d);
+  box-shadow:0 0 35px #742bff22;
+}
+.hero:after {
+  content:"🎁";
+  position:absolute;
+  right:4%;
+  bottom:4%;
+  font-size:65px;
+  filter:drop-shadow(0 0 20px #bd42ff);
+  animation:float 3s ease-in-out infinite;
+}
+.hero-content {position:relative;z-index:2;max-width:570px}
+.hero h1 {
+  font-family:Unbounded,sans-serif;
+  font-size:clamp(35px,5vw,65px);
+  line-height:1.12;
+  color:#f0b5ff;
+  text-shadow:0 0 15px #ae2cff,0 0 35px #8e22ff;
+  margin-bottom:15px;
+}
+.hero p {color:#e0d4ff;font-size:17px;max-width:450px;margin-bottom:22px}
+.gold-btn {
+  color:#27103e;
+  font-weight:800;
+  padding:14px 28px;
+  border-radius:30px;
+  background:linear-gradient(90deg,#ffb51f,#ffe77b);
+  box-shadow:0 0 25px #ffc34277;
+}
+.purple-btn {
+  padding:11px 20px;
+  border-radius:25px;
+  background:linear-gradient(90deg,#8128ed,#d22cff);
+  box-shadow:0 0 18px #9c30ff55;
+  font-weight:800;
+}
+
+.section-title {
+  font-family:Unbounded,sans-serif;
+  font-size:20px;
+  margin:24px 0 14px;
+}
+.features {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+.feature,.case,.nft-card,.wheel-panel,.history,.profile-card {
+  background:linear-gradient(145deg,#21134deF,#0d092bf5);
+  border:1px solid #6840c9;
+  border-radius:18px;
+  box-shadow:0 8px 25px #0005,inset 0 0 25px #8d36ff0c;
+}
+.feature {
+  min-height:145px;
+  padding:15px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:space-between;
+  transition:.3s;
+}
+.feature:hover,.case:hover,.nft-card:hover {
+  transform:translateY(-6px);
+  box-shadow:0 12px 30px #9a36ff55;
+}
+.feature-icon {font-size:42px;filter:drop-shadow(0 0 12px #b34dff)}
+.feature p {font-size:12px;color:#c5b7e9;margin:6px 0 12px}
+
+.content-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr);
+  gap:14px;
+}
+.case-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+}
+.case {
+  text-align:center;
+  padding:13px 9px;
+  transition:.3s;
+  overflow:hidden;
+}
+.case-art {
+  height:110px;
+  display:grid;
+  place-items:center;
+  font-size:70px;
+  filter:drop-shadow(0 0 16px #a72fff);
+  animation:float 3s ease-in-out infinite;
+}
+.case:nth-child(even) .case-art {animation-delay:-1.5s}
+.case h3 {font-size:13px;margin:8px 0}
+.price {color:#ffdc59;font-weight:800;margin:9px 0 12px;font-size:14px}
+.case .purple-btn {font-size:12px;padding:9px 15px}
+
+.wheel-panel {padding:17px;text-align:center}
+.wheel {
+  width:min(240px,70vw);
+  aspect-ratio:1;
+  border-radius:50%;
+  border:9px solid #ffc84e;
+  margin:18px auto;
+  position:relative;
+  background:conic-gradient(
+    #9c32e9 0 45deg,#ffbd3e 45deg 90deg,
+    #168fe8 90deg 135deg,#e83d9e 135deg 180deg,
+    #8532e7 180deg 225deg,#ffbd3e 225deg 270deg,
+    #168fe8 270deg 315deg,#e83d9e 315deg
+  );
+  box-shadow:0 0 0 5px #7233d5,0 0 35px #ffad37;
+}
+.wheel:before {
+  content:"🎁 ⭐ 💎 🎉 🎁 ⭐ 💎 🎉";
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  font-size:23px;
+  word-spacing:10px;
+  line-height:2;
+}
+.wheel:after {
+  content:"✈️";
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:55px;height:55px;
+  display:grid;place-items:center;
+  border-radius:50%;
+  background:white;
+  font-size:27px;
+  box-shadow:0 0 20px white;
+}
+.wheel.spinning {animation:spin 4.5s cubic-bezier(.12,.72,.12,1) forwards}
+
+.history {padding:15px;margin-top:15px;text-align:left}
+.history h3 {margin-bottom:10px}
+.history p {font-size:12px;padding:9px 0;border-bottom:1px solid #ffffff16;color:#d4c8f4}
+
+.page {display:none;animation:pageIn .4s ease}
+.page.active {display:block}
+.nft-grid {display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.nft-card {text-align:center;padding:15px;transition:.3s}
+.nft-art {
+  font-size:65px;
+  padding:15px;
+  filter:drop-shadow(0 0 17px #b34cff);
+  animation:float 3s ease-in-out infinite;
+}
+.nft-card h3 {font-size:14px}
+.collection {margin-top:22px}
+.profile-card {padding:30px;text-align:center}
+.profile-avatar {font-size:85px;margin-bottom:15px}
+
+.modal {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:20;
+  background:#050313eF;
+  backdrop-filter:blur(12px);
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+.modal.show {display:flex}
+.modal-box {
+  width:min(560px,100%);
+  padding:24px;
+  border-radius:24px;
+  border:1px solid #b65bff;
+  background:linear-gradient(145deg,#24105b,#0c082b);
+  box-shadow:0 0 55px #a22cff88;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+  animation:modalIn .4s cubic-bezier(.2,.8,.2,1);
+}
+.close {
+  position:absolute;right:15px;top:10px;
+  background:transparent;font-size:28px;
+}
+.modal-box h2 {font-family:Unbounded,sans-serif;font-size:19px}
+.reel-window {
+  margin:22px 0;
+  height:145px;
+  overflow:hidden;
+  border:1px solid #a85cff;
+  border-radius:16px;
+  background:#08051e;
+  box-shadow:inset 0 0 25px #8b30ff55;
+  position:relative;
+}
+.reel-window:before,.reel-window:after {
+  content:"";
+  position:absolute;left:0;right:0;height:35px;z-index:2;
+  pointer-events:none;
+}
+.reel-window:before {top:0;background:linear-gradient(#08051e,transparent)}
+.reel-window:after {bottom:0;background:linear-gradient(transparent,#08051e)}
+.reel-track {display:flex;align-items:center;gap:13px;height:100%;padding:0 20px;width:max-content}
+.reel-item {
+  width:105px;height:105px;flex-shrink:0;
+  display:grid;place-items:center;
+  font-size:52px;
+  border-radius:15px;
+  background:linear-gradient(145deg,#32136c,#120b35);
+  border:1px solid #9b4cff;
+  box-shadow:0 0 18px #a12cff55;
+}
+.reel-item.winner {border:2px solid #ffe16c;box-shadow:0 0 25px #ffd34e}
+.won-art {font-size:90px;animation:winBounce .8s infinite alternate}
+.result {font-size:20px;color:#ffdf62;font-weight:800;margin:12px}
+.modal-note {color:#cbbce9;font-size:13px}
+.confetti {
+  position:absolute;
+  top:-20px;
+  font-size:22px;
+  animation:confettiFall 2.5s linear forwards;
+  pointer-events:none;
+}
+footer {text-align:center;padding:25px;color:#a99acb;font-size:12px}
+
+@keyframes float {
+  0%,100% {transform:translateY(0) rotate(-2deg)}
+  50% {transform:translateY(-11px) rotate(3deg)}
+}
+@keyframes spin {to{transform:rotate(1800deg)}}
+@keyframes pageIn {from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes modalIn {from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
+@keyframes winBounce {to{transform:scale(1.16) rotate(8deg);filter:drop-shadow(0 0 25px #ffd34e)}}
+@keyframes confettiFall {to{transform:translateY(450px) rotate(720deg);opacity:0}}
+
+@media(max-width:1100px) {
+  .features {grid-template-columns:repeat(2,1fr)}
+  .content-grid {grid-template-columns:1fr}
+  .case-grid {grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:700px) {
+  .app {display:block;padding:9px}
+  .sidebar {height:auto;min-height:0;position:static;margin-bottom:12px}
+  .logo {margin:5px 0 15px}
+  .nav {grid-template-columns:repeat(3,1fr)}
+  .nav button {font-size:11px;text-align:center;padding:10px 3px}
+  .sidebar-banner {display:none}
+  .hero {min-height:290px;padding:20px;background-position:75% center}
+  .hero-content {max-width:65%}
+  .hero h1 {font-size:32px}
+  .hero p {font-size:13px}
+  .features {grid-template-columns:repeat(2,1fr)}
+  .case-grid {grid-template-columns:repeat(2,1fr)}
+  .nft-grid {grid-template-columns:repeat(2,1fr)}
+  .topbar {flex-wrap:wrap}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+  <div class="logo">👑 ЛУДКИ<br><span>ЗОХЕРА</span></div>
+
+  <nav class="nav">
+    <button class="active" data-page="home">🏠 Главная</button>
+    <button data-page="cases">🎁 Кейсы</button>
+    <button data-page="nft">💎 Telegram NFT</button>
+    <button data-page="wheel">🎡 Колесо фортуны</button>
+    <button data-page="upgrade">📈 Апгрейд</button>
+    <button data-page="profile">👤 Профиль</button>
+  </nav>
+
+  <div class="sidebar-banner">
+    <span class="big">👑🎁</span>
+    ПРОКАЧИВАЙСЯ<br>И ВЫИГРЫВАЙ!
+  </div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <div class="bot-label">✈️ Бот-помощник: <b>@rubup</b></div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="balance">⭐ <span id="balance">10 000 000</span></div>
+      <div class="avatar">👤</div>
+    </div>
+  </div>
+
+  <!-- ГЛАВНАЯ -->
+  <section class="page active" id="home">
+    <div class="hero">
+      <div class="hero-content">
+        <h1>Лудки<br>Зохера 👑</h1>
+        <p>Открывай кейсы, крути колесо и получай NFT-подарки!</p>
+        <button class="gold-btn" onclick="showPage('cases')">Начать игру ▶</button>
+      </div>
+    </div>
+
+    <h2 class="section-title">Выбирай режим</h2>
+    <div class="features">
+      <div class="feature">
+        <span class="feature-icon">🎁</span>
+        <b>Кейсы</b>
+        <p>Открой свой счастливый кейс!</p>
+        <button class="purple-btn" onclick="showPage('cases')">Открыть →</button>
+      </div>
+      <div class="feature">
+        <span class="feature-icon">💎</span>
+        <b>Telegram NFT</b>
+        <p>Собери коллекцию подарков!</p>
+        <button class="purple-btn" onclick="showPage('nft')">Перейти →</button>
+      </div>
+      <div class="feature">
+        <span class="feature-icon">🎡</span>
+        <b>Колесо фортуны</b>
+        <p>Испытай удачу и выиграй звёзды!</p>
+        <button class="purple-btn" onclick="showPage('wheel')">Крутить →</button>
+      </div>
+      <div class="feature">
+        <span class="feature-icon">🚀</span>
+        <b>Апгрейд</b>
+        <p>Попробуй увеличить баланс!</p>
+        <button class="purple-btn" onclick="showPage('upgrade')">Улучшить →</button>
+      </div>
+    </div>
+
+    <h2 class="section-title">🎁 Популярные кейсы</h2>
+    <div class="case-grid" id="homeCases"></div>
+  </section>
+
+  <!-- КЕЙСЫ -->
+  <section class="page" id="cases">
+    <h2 class="section-title">🎁 Все кейсы</h2>
+    <div class="case-grid" id="allCases"></div>
+  </section>
+
+  <!-- NFT -->
+  <section class="page" id="nft">
+    <h2 class="section-title">💎 Telegram NFT</h2>
+    <p style="color:#cbbce9;margin-bottom:16px">Покупай виртуальные подарки и собирай свою коллекцию.</p>
+    <div class="nft-grid" id="nftGrid"></div>
+    <div class="collection">
+      <h2 class="section-title">Моя коллекция</h2>
+      <div class="nft-grid" id="collection"></div>
+    </div>
+  </section>
+
+  <!-- КОЛЕСО -->
+  <section class="page" id="wheel">
+    <div class="wheel-panel">
+      <h2 class="section-title">🎡 Колесо фортуны</h2>
+      <p style="color:#cbbce9">Крути колесо и получай игровые звёзды!</p>
+      <div class="wheel" id="wheel"></div>
+      <button class="gold-btn" id="spinButton" onclick="spinWheel()">КРУТИТЬ ЗА 5 000 ⭐</button>
+      <p id="wheelResult" style="margin-top:15px;color:#ffdf62">Удачи!</p>
+    </div>
+  </section>
+
+  <!-- АПГРЕЙД -->
+  <section class="page" id="upgrade">
+    <h2 class="section-title">🚀 Апгрейд</h2>
+    <div class="feature" style="max-width:450px">
+      <span class="feature-icon">📈</span>
+      <h3>Удвоить баланс</h3>
+      <p>Стоимость попытки — 10 000 ⭐. Шанс успеха — 50%.</p>
+      <button class="purple-btn" onclick="upgradeBalance()">Попробовать</button>
+    </div>
+  </section>
+
+  <!-- ПРОФИЛЬ -->
+  <section class="page" id="profile">
+    <div class="profile-card">
+      <div class="profile-avatar">😎</div>
+      <h2>Игрок Зохера</h2>
+      <p style="color:#cbbce9;margin:12px">Твой игровой профиль</p>
+      <h2 style="color:#ffdf62">⭐ <span id="profileBalance">10 000 000</span></h2>
+      <p style="margin-top:15px">Подарков в коллекции: <b id="giftCount">0</b></p>
+    </div>
+  </section>
+
+  <footer>Лудки Зохера © 2026 · Виртуальные игровые баллы · Играйте с умом!</footer>
+</main>
+</div>
+
+<!-- ОКНО ОТКРЫТИЯ КЕЙСА -->
+<div class="modal" id="caseModal">
+  <div class="modal-box">
+    <button class="close" onclick="closeModal()">×</button>
+    <h2 id="modalTitle">Открываем кейс...</h2>
+    <div class="reel-window">
+      <div class="reel-track" id="reelTrack"></div>
+    </div>
+    <div class="won-art" id="wonArt">🎁</div>
+    <div class="result" id="modalResult">Удачи!</div>
+    <p class="modal-note" id="modalNote">Кейс открывается...</p>
+    <button class="purple-btn" id="modalButton" onclick="closeModal()" style="margin-top:15px" hidden>Забрать приз</button>
+  </div>
+</div>
+
+<div id="toast" style="
+position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);
+opacity:0;pointer-events:none;z-index:50;background:#24134d;
+border:1px solid #bd75ff;padding:13px 22px;border-radius:25px;
+transition:.3s;text-align:center"></div>
+
+<script>
+let balance = 10000000;
+let spinning = false;
+let opening = false;
+let collection = [];
+
+const cases = [
+  {name:"Обычный кейс",cost:1000,icon:"🎁",reward:2500},
+  {name:"Редкий кейс",cost:10000,icon:"💝",reward:25000},
+  {name:"Эпический кейс",cost:50000,icon:"👑",reward:125000},
+  {name:"Легендарный кейс",cost:100000,icon:"🧰",reward:250000},
+  {name:"Космический кейс",cost:250000,icon:"🚀",reward:600000},
+  {name:"Золотой кейс",cost:500000,icon:"🏆",reward:1200000},
+  {name:"Алмазный кейс",cost:750000,icon:"💎",reward:1800000},
+  {name:"Мистический кейс",cost:1000000,icon:"🌌",reward:2500000}
+];
+
+const gifts = [
+  {name:"Heart Gift",icon:"💝",cost:5000},
+  {name:"Rocket",icon:"🚀",cost:10000},
+  {name:"Diamond",icon:"💎",cost:25000},
+  {name:"Birthday Cake",icon:"🎂",cost:50000},
+  {name:"Golden Trophy",icon:"🏆",cost:100000},
+  {name:"Star Gift",icon:"🌟",cost:200000},
+  {name:"Plush Pepe",icon:"🐸",cost:350000},
+  {name:"Premium Gift",icon:"🎁",cost:500000}
+];
+
+const fmt = n => Math.floor(n).toLocaleString("ru-RU");
+
+function updateBalance() {
+  document.getElementById("balance").textContent=fmt(balance);
+  document.getElementById("profileBalance").textContent=fmt(balance);
+  document.getElementById("giftCount").textContent=collection.length;
+}
+
+function toast(message) {
+  const el=document.getElementById("toast");
+  el.textContent=message;
+  el.style.opacity="1";
+  el.style.transform="translate(-50%,0)";
+  setTimeout(()=>{
+    el.style.opacity="0";
+    el.style.transform="translate(-50%,30px)";
+  },2400);
+}
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".nav button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.page===id);
+  });
+  updateBalance();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll(".nav button").forEach(button=>{
+  button.addEventListener("click",()=>showPage(button.dataset.page));
+});
+
+function caseCard(item,index) {
+  return `
+    <div class="case">
+      <div class="case-art">${item.icon}</div>
+      <h3>${item.name}</h3>
+      <div class="price">${fmt(item.cost)} ⭐</div>
+      <button class="purple-btn" onclick="openCase(${index})">Открыть</button>
+    </div>`;
+}
+
+function renderCases() {
+  document.getElementById("allCases").innerHTML=
+    cases.map(caseCard).join("");
+  document.getElementById("homeCases").innerHTML=
+    cases.slice(0,4).map(caseCard).join("");
+}
+
+function openCase(index) {
+  if(opening)return;
+  const item=cases[index];
+
+  if(balance<item.cost) {
+    toast("Недостаточно звёзд!");
+    return;
+  }
+
+  opening=true;
+  balance-=item.cost;
+  updateBalance();
+
+  const modal=document.getElementById("caseModal");
+  const track=document.getElementById("reelTrack");
+  const title=document.getElementById("modalTitle");
+  const result=document.getElementById("modalResult");
+  const note=document.getElementById("modalNote");
+  const art=document.getElementById("wonArt");
+  const button=document.getElementById("modalButton");
+
+  modal.classList.add("show");
+  title.textContent="Открываем «"+item.name+"»...";
+  result.textContent="Удачи!";
+  note.textContent="Лови свой подарок!";
+  art.textContent=item.icon;
+  button.hidden=true;
+
+  const icons=["🎁","💎","🚀","🎂","🐸","🌟","💝","🏆","🎉"];
+  const winningIcon=icons[Math.floor(Math.random()*icons.length)];
+  let reel=[];
+
+  for(let i=0;i<32;i++) {
+    reel.push(icons[Math.floor(Math.random()*icons.length)]);
+  }
+  reel[27]=winningIcon;
+
+  track.style.transition="none";
+  track.style.transform="translateX(0)";
+  track.innerHTML=reel.map((icon,i)=>
+    `<div class="reel-item ${i===27?"winner":""}">${icon}</div>`
+  ).join("");
+
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      const target=track.children[27];
+      const offset=target.offsetLeft-(track.parentElement.clientWidth/2-target.offsetWidth/2);
+      track.style.transition="transform 5.2s cubic-bezier(.08,.72,.08,1)";
+      track.style.transform=`translateX(-${offset}px)`;
+    });
+  });
+
+  setTimeout(()=>{
+    const won=Math.random()<.78;
+    const prize=won?item.reward:0;
+    balance+=prize;
+    updateBalance();
+
+    title.textContent=won?"🎉 Поздравляем!":"В этот раз без приза";
+    result.textContent=won?"Выигрыш: "+fmt(prize)+" ⭐":"Попробуй ещё раз!";
+    note.textContent=won?"Твой подарок: "+winningIcon:"Кейс открыт. Удача обязательно улыбнётся!";
+    art.textContent=winningIcon;
+    button.hidden=false;
+
+    if(won) {
+      confetti();
+      toast("Ты выиграл "+fmt(prize)+" ⭐");
+    } else {
+      toast("Кейс открыт!");
+    }
+    opening=false;
+  },5400);
+}
+
+function closeModal() {
+  if(opening)return;
+  document.getElementById("caseModal").classList.remove("show");
+}
+
+function confetti() {
+  const modal=document.querySelector(".modal-box");
+  const symbols=["✨","⭐","💜","🎉","💎"];
+  for(let i=0;i<22;i++) {
+    const el=document.createElement("span");
+    el.className="confetti";
+    el.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+    el.style.left=Math.random()*100+"%";
+    el.style.animationDelay=Math.random()*.7+"s";
+    modal.appendChild(el);
+    setTimeout(()=>el.remove(),3300);
+  }
+}
+
+function renderNFT() {
+  document.getElementById("nftGrid").innerHTML=gifts.map((gift,index)=>`
+    <div class="nft-card">
+      <div class="nft-art">${gift.icon}</div>
+      <h3>${gift.name}</h3>
+      <div class="price">${fmt(gift.cost)} ⭐</div>
+      <button class="purple-btn" onclick="buyGift(${index})">Купить</button>
+    </div>
+  `).join("");
+  renderCollection();
+}
+
+function buyGift(index) {
+  const gift=gifts[index];
+  if(balance<gift.cost) {
+    toast("Недостаточно звёзд!");
+    return;
+  }
+  balance-=gift.cost;
+  collection.push(gift);
+  updateBalance();
+  renderCollection();
+  toast("🎁 Подарок добавлен в коллекцию!");
+}
+
+function renderCollection() {
+  const box=document.getElementById("collection");
+  if(!collection.length) {
+    box.innerHTML='<p style="color:#bcaedb">Коллекция пока пуста. Купи первый подарок!</p>';
+    return;
+  }
+  box.innerHTML=collection.map(gift=>`
+    <div class="nft-card">
+      <div class="nft-art">${gift.icon}</div>
+      <h3>${gift.name}</h3>
+      <p style="color:#7dffb4;margin-top:8px">В коллекции ✓</p>
+    </div>
+  `).join("");
+}
+
+function spinWheel() {
+  if(spinning)return;
+  if(balance<5000) {
+    toast("Недостаточно звёзд!");
+    return;
+  }
+
+  spinning=true;
+  balance-=5000;
+  updateBalance();
+
+  const wheel=document.getElementById("wheel");
+  const button=document.getElementById("spinButton");
+  const result=document.getElementById("wheelResult");
+
+  button.disabled=true;
+  result.textContent="Колесо вращается...";
+  wheel.classList.remove("spinning");
+  void wheel.offsetWidth;
+  wheel.classList.add("spinning");
+
+  setTimeout(()=>{
+    const prizes=[0,2500,5000,10000,25000,50000,100000];
+    const prize=prizes[Math.floor(Math.random()*prizes.length)];
+    balance+=prize;
+    updateBalance();
+
+    result.textContent=prize
+      ?"🎉 Ты выиграл "+fmt(prize)+" ⭐"
+      :"В этот раз без выигрыша!";
+
+    if(prize) {
+      toast("Поздравляем! +"+fmt(prize)+" ⭐");
+    } else {
+      toast("Попробуй ещё раз!");
+    }
+
+    wheel.classList.remove("spinning");
+    button.disabled=false;
+    spinning=false;
+  },4600);
+}
+
+function upgradeBalance() {
+  if(balance<10000) {
+    toast("Недостаточно звёзд!");
+    return;
+  }
+
+  balance-=10000;
+  if(Math.random()<.5) {
+    balance+=20000;
+    toast("🚀 Успех! +20 000 ⭐");
+  } else {
+    toast("Неудача! 10 000 ⭐ потрачены");
+  }
+  updateBalance();
+}
+
+renderCases();
+renderNFT();
+updateBalance();
+</script>
+</body>
+</html>
